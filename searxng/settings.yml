@@ -1,0 +1,36 @@
+# SearXNG settings for Angela Search & Scrape
+
+use_default_settings: true
+
+general:
+  debug: false
+  instance_name: "SearXNG for Angela"
+
+search:
+  # Enable both HTML and JSON formats
+  formats:
+    - html
+    - json
+  safe_search: 0
+  autocomplete: ""
+  default_lang: "en"
+
+server:
+  # Limiter configuration - disabled for local API access
+  limiter: false
+  secret_key: "changeme123456789"
+
+  # Set to false to avoid limiter requirement
+  public_instance: false
+
+  # Method can be POST or GET
+  method: "GET"
+
+ui:
+  static_use_hash: true
+
+# Disable rate limiting for API access
+enabled_plugins:
+  - 'Hash plugin'
+  - 'Search on category select'
+  - 'Self Informations'

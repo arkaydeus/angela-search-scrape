@@ -1,0 +1,1 @@
+This project is a search and crawl project running on SearXNG and crawl4AI. It accepts web searching and also page text extraction and then also so it combines search and extract. It will use FastAPI as its endpoint. And run in Python.

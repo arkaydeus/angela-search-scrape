@@ -1,0 +1,34 @@
+services:
+  app:
+    build: .
+    env_file:
+      - .env
+    environment:
+      APP_SEARXNG_BASE_URL: http://searxng:8080
+      APP_CRAWL4AI_BASE_URL: http://crawl4ai:11235
+      APP_SEARXNG_HOST_HEADER: searxng:8080
+      APP_SEARXNG_FORWARDED_FOR: 172.17.0.1
+    ports:
+      - "8000:8000"
+    depends_on:
+      - searxng
+      - crawl4ai
+
+  searxng:
+    image: searxng/searxng:latest
+    environment:
+      SEARXNG_SECRET_KEY: "changeme"
+      SEARXNG_SETTINGS_PATH: "/etc/searxng/settings.yml"
+    volumes:
+      - ./searxng:/etc/searxng:rw
+    ports:
+      - "8080:8080"
+
+  crawl4ai:
+    image: unclecode/crawl4ai:latest
+    ports:
+      - "11235:11235"
+
+networks:
+  default:
+    name: angela-network

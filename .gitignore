@@ -1,0 +1,45 @@
+# Editor & OS metadata
+.DS_Store
+.idea/
+.vscode/
+*.swp
+
+# Python bytecode & caches
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Build artifacts
+build/
+dist/
+wheels/
+.eggs/
+*.egg-info/
+
+# Virtual environments & tooling
+.venv/
+venv/
+env/
+.uv-cache/
+
+# Test & type-check caches
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.dmypy.json
+.pyre/
+.coverage
+coverage.xml
+htmlcov/
+
+# Environment & secrets
+.env
+.env.*
+.envrc
+
+# Logs
+*.log
+
+# Local lock/state files
+*.sqlite3
+*.db
