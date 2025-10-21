@@ -3,12 +3,10 @@
 from __future__ import annotations
 
 from time import perf_counter
-from typing import Optional
 
 from app.config import AppSettings
 from app.integrations.searxng import perform_search
 from app.models.schemas import SearchRequest, SearchResponse, SearchResult
-from app.services.errors import SearchServiceError
 
 
 async def execute_search(
@@ -54,4 +52,6 @@ async def execute_search(
         )
 
     elapsed_ms = (perf_counter() - start) * 1000
-    return SearchResponse(query=payload.query, results=normalized_results, elapsed_ms=elapsed_ms)
+    return SearchResponse(
+        query=payload.query, results=normalized_results, elapsed_ms=elapsed_ms
+    )

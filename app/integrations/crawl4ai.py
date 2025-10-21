@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from typing import Any, Dict, Optional
+from typing import Any
 
 import httpx
 import structlog
@@ -18,11 +18,11 @@ async def perform_crawl(
     url: str,
     settings: AppSettings,
     reader_mode: bool,
-    headers: Optional[Dict[str, str]] = None,
-) -> Dict[str, Any]:
+    headers: dict[str, str] | None = None,
+) -> dict[str, Any]:
     """Execute a crawl4AI extraction request and return the raw payload."""
 
-    payload: Dict[str, Any] = {
+    payload: dict[str, Any] = {
         "urls": [url],
         "reader_mode": reader_mode,
     }
@@ -30,7 +30,7 @@ async def perform_crawl(
     if headers:
         payload["headers"] = headers
 
-    request_headers: Dict[str, str] = {"Content-Type": "application/json"}
+    request_headers: dict[str, str] = {"Content-Type": "application/json"}
     if settings.crawl4ai_api_key:
         request_headers["Authorization"] = f"Bearer {settings.crawl4ai_api_key}"
 
@@ -41,7 +41,9 @@ async def perform_crawl(
             base_url=str(settings.crawl4ai_base_url),
             timeout=settings.crawl4ai_timeout,
         ) as client:
-            response = await client.post("/crawl", json=payload, headers=request_headers)
+            response = await client.post(
+                "/crawl", json=payload, headers=request_headers
+            )
             response.raise_for_status()
             data = response.json()
     except httpx.HTTPStatusError as exc:  # pragma: no cover - error path

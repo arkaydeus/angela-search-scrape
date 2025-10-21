@@ -1,13 +1,12 @@
 from __future__ import annotations
 
-from typing import Any, Dict
+from typing import Any
 
 import pytest
 from httpx import AsyncClient, Response
 
 from app.config import AppSettings, get_settings
 from app.main import create_app
-
 
 pytestmark = pytest.mark.asyncio
 
@@ -24,7 +23,7 @@ def build_settings() -> AppSettings:
 
 
 async def invoke(
-    client: AsyncClient, endpoint: str, payload: Dict[str, Any]
+    client: AsyncClient, endpoint: str, payload: dict[str, Any]
 ) -> Response:
     return await client.post(endpoint, json=payload)
 
@@ -67,8 +66,13 @@ async def test_scrape_endpoint_returns_content(respx_mock):
         return_value=Response(
             200,
             json={
-                "content": "<html>hello</html>",
-                "metadata": {"lang": "en"},
+                "results": [
+                    {
+                        "success": True,
+                        "markdown": {"raw_markdown": "# Hello World"},
+                        "metadata": {"lang": "en"},
+                    }
+                ]
             },
         )
     )
@@ -82,6 +86,7 @@ async def test_scrape_endpoint_returns_content(respx_mock):
 
     assert response.status_code == 200
     payload = response.json()
+    assert payload["content"] == "# Hello World"
     assert payload["metadata"]["lang"] == "en"
 
 
@@ -114,8 +119,30 @@ async def test_search_scrape_endpoint_combines_results(respx_mock):
 
     respx_mock.post("https://crawl.example.com/crawl").mock(
         side_effect=[
-            Response(200, json={"content": "First page", "metadata": {"lang": "en"}}),
-            Response(200, json={"content": "Second page", "metadata": {"lang": "en"}}),
+            Response(
+                200,
+                json={
+                    "results": [
+                        {
+                            "success": True,
+                            "markdown": {"raw_markdown": "First page"},
+                            "metadata": {"lang": "en"},
+                        }
+                    ]
+                },
+            ),
+            Response(
+                200,
+                json={
+                    "results": [
+                        {
+                            "success": True,
+                            "markdown": {"raw_markdown": "Second page"},
+                            "metadata": {"lang": "en"},
+                        }
+                    ]
+                },
+            ),
         ]
     )
 

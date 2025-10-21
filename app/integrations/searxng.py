@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from typing import Any, Dict, Optional
+from typing import Any
 
 import httpx
 import structlog
@@ -18,13 +18,13 @@ async def perform_search(
     query: str,
     settings: AppSettings,
     limit: int,
-    engines: Optional[str] = None,
-    language: Optional[str] = None,
-    categories: Optional[str] = None,
-) -> Dict[str, Any]:
+    engines: str | None = None,
+    language: str | None = None,
+    categories: str | None = None,
+) -> dict[str, Any]:
     """Execute a SearXNG search request and return the raw payload."""
 
-    params: Dict[str, Any] = {
+    params: dict[str, Any] = {
         "q": query,
         "format": "json",
         "language": language or settings.searxng_language,

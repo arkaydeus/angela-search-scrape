@@ -4,7 +4,6 @@ from __future__ import annotations
 
 import asyncio
 from time import perf_counter
-from typing import List
 
 from app.config import AppSettings
 from app.models.schemas import (
@@ -15,7 +14,11 @@ from app.models.schemas import (
     SearchScrapeResponse,
 )
 from app.services.crawl import execute_scrape
-from app.services.errors import AggregationServiceError, CrawlServiceError, SearchServiceError
+from app.services.errors import (
+    AggregationServiceError,
+    CrawlServiceError,
+    SearchServiceError,
+)
 from app.services.search import execute_search
 
 
@@ -48,7 +51,9 @@ async def execute_search_scrape(
 
     async def scrape_item(result_index: int) -> SearchScrapeItem:
         result = search_response.results[result_index]
-        request = ScrapeRequest(url=result.url, reader_mode=payload.reader_mode, headers=None)
+        request = ScrapeRequest(
+            url=result.url, reader_mode=payload.reader_mode, headers=None
+        )
         async with semaphore:
             try:
                 scrape_response = await execute_scrape(request, settings=settings)
@@ -57,7 +62,7 @@ async def execute_search_scrape(
                 return SearchScrapeItem(search=result, error=str(exc))
 
     tasks = [scrape_item(i) for i in range(len(search_response.results))]
-    items: List[SearchScrapeItem] = await asyncio.gather(*tasks)
+    items: list[SearchScrapeItem] = await asyncio.gather(*tasks)
 
     elapsed_ms = (perf_counter() - start) * 1000
     return SearchScrapeResponse(query=payload.query, items=items, elapsed_ms=elapsed_ms)
